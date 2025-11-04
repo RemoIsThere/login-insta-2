@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Detection Training Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #e74c3c;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .browser-bar {
+            background: #f0f0f0;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #ddd;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .browser-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff5f56;
+        }
+
+        .dot:nth-child(2) {
+            background: #ffbd2e;
+        }
+
+        .dot:nth-child(3) {
+            background: #27c93f;
+        }
+
+        .url-bar {
+            flex: 1;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #333;
+            border: 1px solid #ddd;
+            font-family: 'Courier New', monospace;
+        }
+
+        .warning-icon {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .login-container {
+            padding: 40px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-text {
+            font-size: 48px;
+            font-weight: 300;
+            font-family: 'Brush Script MT', cursive;
+            background: linear-gradient(45deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dbdbdb;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fafafa;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #a8a8a8;
+            background: white;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #0095f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background: #007cc4;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #8e8e8e;
+            font-size: 13px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #dbdbdb;
+        }
+
+        .divider span {
+            padding: 0 15px;
+            font-weight: 600;
+        }
+
+        .urgent-message {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .urgent-message strong {
+            color: #e74c3c;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .urgent-message p {
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .red-flags {
+            padding: 20px;
+        }
+
+        .red-flags h2 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flag-item {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+        }
+
+        .flag-item.revealed {
+            border-color: #e74c3c;
+            opacity: 1;
+            background: #ffebee;
+        }
+
+        .flag-item h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flag-icon {
+            font-size: 20px;
+        }
+
+        .flag-item p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .flag-item.revealed p {
+            display: block;
+        }
+
+        .score {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .score-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .instructions {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .instructions p {
+            font-size: 14px;
+            color: #2e7d32;
+            line-height: 1.6;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #e74c3c;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .highlight-zone {
+            position: relative;
+            cursor: help;
+        }
+
+        .highlight-zone:hover {
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .reset-btn:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>⚠️ PHISHING SIMULATION</h1>
+                <p>Training Tool - Not a Real Website</p>
+            </div>
+
+            <div class="browser-bar highlight-zone" data-flag="url">
+                <div class="browser-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                <div class="url-bar">http://instaqram-security-verify.com/login</div>
+                <div class="warning-icon">⚠️</div>
+            </div>
+
+            <div class="login-container">
+                <div class="logo">
+                    <div class="logo-text">Instaqram</div>
+                </div>
+
+                <div class="urgent-message highlight-zone" data-flag="urgency">
+                    <strong>🚨 SECURITY ALERT!</strong>
+                    <p>Your account will be deleted in 24 hours unless you verify your credentials now!</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <input type="text" class="form-control" placeholder="Phone number, username, or email" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" class="form-control" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-login">Log In</button>
+                </form>
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <a href="#" style="color: #00376b; text-decoration: none; font-size: 13px;" class="highlight-zone" data-flag="link">
+                        Forgot password? Click here immediately!
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="red-flags">
+                <div class="instructions">
+                    <p><strong>🎯 Interactive Training:</strong> Click on suspicious elements in the fake login page (left side) to reveal the red flags and learn what makes this a phishing attempt!</p>
+                </div>
+
+                <div class="score">
+                    <h3>Red Flags Found</h3>
+                    <div class="score-value"><span id="scoreCount">0</span>/6</div>
+                </div>
+
+                <h2>🚩 Phishing Red Flags</h2>
+
+                <div class="flag-item" id="flag-url">
+                    <h3><span class="flag-icon">🔗</span> Suspicious URL</h3>
+                    <p><strong>Red Flag:</strong> The URL is "instaqram-security-verify.com" instead of "instagram.com". Phishers use similar-looking domains with slight misspellings. Also uses HTTP instead of HTTPS (no padlock).</p>
+                </div>
+
+                <div class="flag-item" id="flag-urgency">
+                    <h3><span class="flag-icon">⏰</span> False Urgency</h3>
+                    <p><strong>Red Flag:</strong> The warning creates artificial urgency ("24 hours" deadline). Legitimate companies rarely threaten immediate account deletion and don't pressure users to act quickly.</p>
+                </div>
+
+                <div class="flag-item" id="flag-branding">
+                    <h3><span class="flag-icon">✏️</span> Branding Errors</h3>
+                    <p><strong>Red Flag:</strong> The logo says "Instaqram" with a 'Q' instead of "Instagram". Typos in branding are common phishing indicators as attackers can't use exact trademarks.</p>
+                </div>
+
+                <div class="flag-item" id="flag-link">
+                    <h3><span class="flag-icon">🎣</span> Suspicious Links</h3>
+                    <p><strong>Red Flag:</strong> Links use urgent language ("Click here immediately!"). Always hover over links to check where they lead before clicking.</p>
+                </div>
+
+                <div class="flag-item" id="flag-design">
+                    <h3><span class="flag-icon">🎨</span> Poor Design Quality</h3>
+                    <p><strong>Red Flag:</strong> While this looks similar, real company pages have consistent, professional design. Phishing pages often have subtle quality issues or outdated designs.</p>
+                </div>
+
+                <div class="flag-item" id="flag-context">
+                    <h3><span class="flag-icon">📧</span> Unexpected Request</h3>
+                    <p><strong>Red Flag:</strong> Did you expect to need to verify your account? Phishing often comes unprompted. Legitimate security alerts usually come through official app notifications, not random links.</p>
+                </div>
+
+                <button class="reset-btn" id="resetBtn">🔄 Reset Training</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        const maxScore = 6;
+        const revealedFlags = new Set();
+
+        const flagMapping = {
+            'url': 'flag-url',
+            'urgency': 'flag-urgency',
+            'link': 'flag-link'
+        };
+
+        // Auto-reveal branding, design, and context flags after 3 seconds
+        setTimeout(() => {
+            revealFlag('flag-branding');
+            revealFlag('flag-design');
+            revealFlag('flag-context');
+        }, 3000);
+
+        document.querySelectorAll('.highlight-zone').forEach(zone => {
+            zone.addEventListener('click', function(e) {
+                e.preventDefault();
+                const flagType = this.getAttribute('data-flag');
+                if (flagType && flagMapping[flagType]) {
+                    revealFlag(flagMapping[flagType]);
+                }
+            });
+        });
+
+        function revealFlag(flagId) {
+            if (revealedFlags.has(flagId)) return;
+            
+            const flagElement = document.getElementById(flagId);
+            if (flagElement && !flagElement.classList.contains('revealed')) {
+                flagElement.classList.add('revealed');
+                revealedFlags.add(flagId);
+                score++;
+                updateScore();
+                
+                if (score === maxScore) {
+                    setTimeout(showCompletionMessage, 500);
+                }
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('scoreCount').textContent = score;
+        }
+
+        function showCompletionMessage() {
+            alert('🎉 Excellent! You\'ve identified all major phishing red flags!\n\n' +
+                  'Key Takeaways:\n' +
+                  '✓ Always check the URL carefully\n' +
+                  '✓ Be skeptical of urgent messages\n' +
+                  '✓ Look for branding inconsistencies\n' +
+                  '✓ Hover over links before clicking\n' +
+                  '✓ Question unexpected security alerts\n' +
+                  '✓ When in doubt, go directly to the official site');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('🛑 CREDENTIALS CAPTURED!\n\n' +
+                  'In a real phishing attack, your username and password would now be stolen.\n\n' +
+                  'This is why you should NEVER enter credentials on suspicious sites.\n\n' +
+                  '✓ Always verify the URL\n' +
+                  '✓ Look for HTTPS and the padlock\n' +
+                  '✓ Check for red flags before logging in');
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            score = 0;
+            revealedFlags.clear();
+            document.querySelectorAll('.flag-item').forEach(item => {
+                item.classList.remove('revealed');
+            });
+            updateScore();
+            
+            // Re-auto-reveal some flags after reset
+            setTimeout(() => {
+                revealFlag('flag-branding');
+                revealFlag('flag-design');
+                revealFlag('flag-context');
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
